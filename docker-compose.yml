@@ -49,5 +49,16 @@ services:
     ports: ["5173:5173"]
     depends_on: [backend]
 
+  k6:                         # load generator (free, open source)
+    image: grafana/k6
+    profiles: ["load"]
+    volumes: ["./loadtest:/scripts"]
+    command: run /scripts/k6.js
+    environment:
+      BASE: http://backend:8080
+      SEATS: ${SEATS:-1000}
+      VUS: ${VUS:-300}
+    depends_on: [backend]
+
 volumes:
   busdata:
