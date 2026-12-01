@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 const ITEM = 'concert-1';
+const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const api = async (path, opts = {}, token) => {
-  const r = await fetch(path, {
+  const r = await fetch(`${API}${path}`, {
     ...opts,
     headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
   });
@@ -42,7 +43,7 @@ export default function App() {
     if (r.status !== 200) return setMsg(`Could not join (${r.status}): ${r.body.error}. Retry shortly.`);
     setPhase('waiting');
     es.current?.close();
-    const src = new EventSource(`/api/queue/events?itemId=${ITEM}&userId=${userId}`);
+    const src = new EventSource(`${API}/api/queue/events?itemId=${ITEM}&userId=${userId}`);
     es.current = src;
     src.onmessage = (e) => {
       const s = JSON.parse(e.data);

@@ -11,6 +11,14 @@ import { startReconciler, rebuildItem } from './reconcile.js';
 import { startRelay, startConsumer } from './relay.js';
 
 const app = express();
+const allowOrigin = (process.env.CORS_ORIGIN || '*').replace(/\/$/, '');
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', allowOrigin);
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-admin-token');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
 app.use(express.json({ limit: '100kb', verify: (req, _res, buf) => { req.rawBody = buf; } }));
 
 const wrap = (fn) => (req, res) => fn(req, res).catch((err) => {
